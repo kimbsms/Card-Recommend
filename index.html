@@ -10,50 +10,95 @@
 <title>내 카드 추천 시스템</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-  body{font-family:'Pretendard','Malgun Gothic',sans-serif;max-width:980px;margin:auto;padding:16px;background:#f5f6fa;color:#222}
-  h1{font-size:22px} h2{font-size:17px;margin-top:0}
-  .box{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-  .card{border:1px solid #eee;border-radius:10px;padding:10px;font-size:13px;line-height:1.9}
-  input,select,button{padding:7px;border:1px solid #ccc;border-radius:8px;font-size:14px}
-  .card input{width:110px}
-  button{background:#3b5bdb;color:#fff;border:none;cursor:pointer}
-  button.sm{padding:4px 8px;font-size:12px}
-  .tier{font-size:12px;color:#3b5bdb}
-  .warn{font-size:12px;color:#d9480f}
-  table{width:100%;border-collapse:collapse;margin-top:10px}
-  th,td{border-bottom:1px solid #eee;padding:7px;text-align:left;font-size:13px}
-  .best{background:#e7f5ff;font-weight:bold}
-  .pick{background:#edf2ff;border-left:5px solid #3b5bdb;padding:12px;border-radius:8px;margin-top:12px}
-  .hint{background:#fff9db;border-left:5px solid #fab005;padding:10px;border-radius:8px;margin-top:8px;font-size:13px}
-  .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-  .tabs button{background:#e9ecef;color:#333}
-  .tabs button.active{background:#3b5bdb;color:#fff}
+  :root{--primary:#3b5bdb;--primary-dark:#2f44ad;--bg:#f2f4f8;--surface:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--ok:#16a34a;--warn:#ea580c;--danger:#dc2626}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;max-width:960px;margin:auto;padding:12px 12px 28px;background:var(--bg);color:var(--text);line-height:1.45}
+  .hero{background:linear-gradient(135deg,#3b5bdb 0%,#5c7cfa 100%);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:12px;box-shadow:0 6px 18px rgba(59,91,219,.22);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .hero h1{font-size:20px;margin:0;letter-spacing:-0.3px}
+  .hero-sub{font-size:12px;opacity:.88;margin-top:3px}
+  .month-badge{background:rgba(255,255,255,.2);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:8px 14px;text-align:right;flex-shrink:0}
+  .month-badge .ym{font-size:22px;font-weight:800;letter-spacing:-0.5px;line-height:1.15;display:block}
+  .month-badge .ym-cap{font-size:11px;opacity:.92;display:block;margin-top:2px}
+  .roll-banner{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+  .warn-note{font-size:11.5px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 11px;margin:0 0 12px;line-height:1.45}
+  h2{font-size:16px;margin:0 0 10px;letter-spacing:-0.2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ym-pill{background:#edf2ff;color:var(--primary);font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .box{background:var(--surface);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(15,23,42,.05);border:1px solid rgba(15,23,42,.04)}
+  .search-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .search-row #storeInput{flex:1 1 200px}
+  .amt-wrap{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+  .amt-wrap #amountInput{width:118px;text-align:right;font-weight:600}
+  input,select,button,textarea{font-family:inherit;padding:8px 10px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;background:#fff;color:var(--text)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,91,219,.12)}
+  button{background:var(--primary);color:#fff;border:none;cursor:pointer;font-weight:600;transition:background .15s}
+  button:hover{background:var(--primary-dark)}
+  button.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:8px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-top:3px solid var(--c-accent,var(--primary));border-radius:12px;padding:10px 11px;font-size:12.5px;box-shadow:0 1px 3px rgba(15,23,42,.03);display:flex;flex-direction:column;gap:6px}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .card-title{font-size:13.5px;font-weight:700;color:#111827;letter-spacing:-0.2px}
+  .card-type{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:999px;background:#f3f4f6;color:#4b5563;flex-shrink:0}
+  .card-type.credit{background:#edf2ff;color:#364fc7}
+  .card-type.check{background:#ecfdf5;color:#047857}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .field{display:flex;flex-direction:column;gap:2px}
+  .field span{font-size:11px;color:var(--muted);font-weight:600}
+  .field input,.field select{width:100%!important;padding:6px 8px;font-size:13px;border-radius:8px;min-height:34px;font-weight:600}
+  .field-full{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .field-full span{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .field-full select{flex:1;padding:5px 8px;font-size:12.5px;border-radius:8px;min-height:32px;font-weight:600}
+  .card-mini-bar{height:6px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+  .card-mini-bar i{display:block;height:100%;border-radius:999px;transition:width .25s}
+  .tier{font-size:11.5px;color:#364fc7;font-weight:600;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .tier.ok{color:#15803d}
+  .tier.bad{color:#c2410c}
+  .ms-chips{display:flex;gap:4px;flex-wrap:wrap}
+  .ms-chip{font-size:10.5px;padding:2px 6px;border-radius:999px;background:#f3f4f6;color:#4b5563;font-weight:600;white-space:nowrap}
+  .ms-chip.done{background:#dcfce7;color:#166534}
+  .mission-box{margin-top:8px;padding:8px 10px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;font-size:12.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .mission-box b{color:#334155}
+  .warn{font-size:12px;color:var(--warn)}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{border-bottom:1px solid #f1f5f9;padding:7px 6px;text-align:left;font-size:13px}
+  .best{background:#eff6ff;font-weight:600}
+  .pick{background:#edf2ff;border-left:4px solid var(--primary);padding:11px 12px;border-radius:10px;margin-top:10px}
+  .hint{background:#fffbeb;border-left:4px solid #f59e0b;padding:8px 11px;border-radius:9px;margin-top:6px;font-size:12.5px}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;background:#f1f5f9;padding:4px;border-radius:12px}
+  .tabs button{flex:1;background:transparent;color:#475569;padding:8px 10px;border-radius:9px;font-size:13.5px}
+  .tabs button.active{background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(15,23,42,.08)}
   .tab-panel{display:none}.tab-panel.active{display:block}
-  .milestones{margin-top:8px;padding:8px;background:#f8f9fa;border-radius:8px}
-  .milestone{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #e9ecef}
-  .milestone:last-child{border-bottom:0}
-  .done{color:#2b8a3e;font-weight:bold}.pending{color:#868e96}
-  .benefit-card{border:1px solid #e9ecef;border-radius:10px;padding:12px;margin-bottom:10px}
-  .benefit-card h3{font-size:14px;margin:0 0 6px}
-  .benefit-card p{font-size:13px;margin:4px 0;line-height:1.6}
-  .chartbox{position:relative;height:280px}
-  #storeInput,#amountInput,select,textarea{max-width:100%}
+  .benefit-card{border:1px solid #e5e7eb;border-radius:12px;padding:11px 12px;margin-bottom:8px;background:#fff}
+  .benefit-card h3{font-size:14px;margin:0 0 5px}
+  .benefit-card p{font-size:12.5px;margin:3px 0;line-height:1.55}
+  .gauge{margin:8px 0;font-size:12.5px;background:#f8fafc;border:1px solid #eef2f7;border-radius:10px;padding:8px 10px}
+  .gauge>div:first-child{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}
+  .bar{height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:3px 0 4px}
+  .bar i{display:block;height:100%;border-radius:999px}
+  .tiers{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+  .tiers span{padding:2px 7px;border-radius:999px;background:#e5e7eb;font-size:11px}
+  .tiers span.on{background:#dbeafe;color:#1d4ed8;font-weight:700}
+  .record{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #f1f5f9;padding:7px 0;font-size:13.5px}
+  button.del{background:var(--danger);white-space:nowrap}
+  #records{max-height:360px;overflow-y:auto}
+  .pending{color:var(--muted);font-size:13px}
   @media (max-width:600px){
-    body{padding:10px} .box{padding:12px} h1{font-size:19px}
-    input,select,textarea,button,.card input,#photoReview input{font-size:16px;min-height:42px;box-sizing:border-box}
-    input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:middle}
-    label{display:inline-block;padding:4px 0}
-    button.sm{font-size:14px;padding:8px 12px}
-    #storeInput,#photoCard,#photoInput,#tierCardSelect,#recordFilter{width:100%!important;margin-bottom:8px}
-    #amountInput{width:calc(100% - 28px)!important;margin-bottom:8px}
-    #result>.box button,#storeInput~button{width:100%}
-    .grid{grid-template-columns:1fr}
+    body{padding:8px 8px 24px}
+    .hero{padding:14px;border-radius:14px}
+    .hero h1{font-size:18px}
+    .month-badge{padding:7px 12px}
+    .month-badge .ym{font-size:20px}
+    .box{padding:12px;border-radius:14px}
+    .search-row #storeInput{width:100%}
+    .amt-wrap{flex:1}
+    .amt-wrap #amountInput{width:100%;flex:1}
+    .search-row>button{flex:0 0 auto;padding:9px 16px}
+    .grid{grid-template-columns:1fr;gap:7px}
+    #photoCard,#photoInput,#tierCardSelect,#recordFilter{width:100%!important;margin-bottom:6px}
     #result table,#result tbody,#result tr,#result td,#photoReview table,#photoReview tbody,#photoReview tr,#photoReview td{display:block;width:auto}
     #result tr:first-child,#photoReview tr:first-child{display:none}
-    #result tr,#photoReview tr{border:1px solid #e9ecef;border-radius:10px;padding:8px;margin-bottom:8px}
+    #result tr,#photoReview tr{border:1px solid #e5e7eb;border-radius:10px;padding:8px;margin-bottom:7px;background:#fff}
     #result td,#photoReview td{border:0;padding:3px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:right}
-    #result td::before,#photoReview td::before{color:#868e96;text-align:left;white-space:nowrap}
+    #result td::before,#photoReview td::before{color:#6b7280;text-align:left;white-space:nowrap;font-size:12px}
     #result td:nth-child(1)::before{content:"순위"} #result td:nth-child(2)::before{content:"카드"}
     #result td:nth-child(3)::before{content:"적용 구간"} #result td:nth-child(4)::before{content:"혜택"}
     #result td:nth-child(5)::before{content:"예상 혜택"} #result td:nth-child(6)::before{content:"실적 인정"}
@@ -63,33 +108,33 @@
     #photoReview td:nth-child(5)::before{content:"분류"}
     #photoReview td input:not([type=checkbox]){width:70%!important}
   }
-  .gauge{margin:12px 0;font-size:13px}
-  .gauge>div:first-child{display:flex;justify-content:space-between;gap:8px}
-  .bar{height:12px;background:#e9ecef;border-radius:6px;overflow:hidden;margin:4px 0}
-  .bar i{display:block;height:100%}
-  .tiers{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-  .tiers span{padding:2px 8px;border-radius:10px;background:#f1f3f5}
-  .tiers span.on{background:#dbe4ff;font-weight:bold}
-  .record{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:8px 0;font-size:14px}
-  button.del{background:#e03131;white-space:nowrap}
-  #records{max-height:420px;overflow-y:auto}
 </style>
 </head>
 <body>
-<h1>💳 내 카드 추천 시스템</h1>
-<p class="warn">※ 경남·삼성·신한 Deep Oil·우리 카드는 2026년 12월 기준 자료를 반영했습니다. 네이버페이 체크는 알려주신 조건을 반영했습니다. 토스 체크 캐시백도 반영했습니다. 올웨이즈온 카드는 아직 예시 값입니다.</p>
+<div class="hero">
+  <div>
+    <h1>💳 내 카드 추천 시스템</h1>
+    <div class="hero-sub">매달 1일 전월 실적 자동 이월 · 이번 달 데이터 새로 수집</div>
+  </div>
+  <div class="month-badge">
+    <span class="ym" id="heroMonth">-</span>
+    <span class="ym-cap">기준 월 (자동 전환)</span>
+  </div>
+</div>
+<div id="rollBanner" class="roll-banner" style="display:none"></div>
+<p class="warn-note">※ 경남·삼성·신한 Deep Oil·우리·네이버페이 체크(하나통장 연결 기준)·토스 체크 조건 반영 · 올웨이즈온은 예시 값</p>
 
 <!-- 매장 검색 -->
 <div class="box">
   <h2>🔍 매장 검색 → 최적 카드 추천</h2>
-  <input id="storeInput" placeholder="예: GS칼텍스, 스타벅스, 이마트" list="storeList">
-  <datalist id="storeList"></datalist>
-  <input id="amountInput" type="number" value="10000" step="1000" style="width:110px"> 원
-  <button onclick="recommend()">추천받기</button>
-  <div style="margin-top:8px;font-size:13px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
-    <label><input type="checkbox" id="payInput" onchange="recommend()"> 삼성·네이버·카카오페이·PAYCO 결제</label>
-    <label><input type="checkbox" id="hanaInput" onchange="S.hana=this.checked;save();renderBenefitSummary();recommend()"> 네이버페이 체크: 머니 하나 통장 연결</label>
-    <label><input type="checkbox" id="graceInput" onchange="S.grace=this.checked;save();refresh()"> 네이버페이 체크: 신규 실적 유예 중</label>
+  <div class="search-row">
+    <input id="storeInput" placeholder="예: GS칼텍스, 스타벅스, 이마트" list="storeList">
+    <datalist id="storeList"></datalist>
+    <div class="amt-wrap">
+      <input id="amountInput" type="number" value="10000" step="1000">
+      <span style="font-size:13px;color:#4b5563">원</span>
+    </div>
+    <button onclick="recommend()">추천받기</button>
   </div>
   <div id="result"></div>
 </div>
@@ -121,14 +166,14 @@
     <button id="benefitTabButton" onclick="showTab('benefits')">② 카드별 혜택 요약</button>
   </div>
   <section id="manageTab" class="tab-panel active">
-    <h2>카드별 실적 관리 <small id="monthLabel"></small></h2>
+    <h2>카드별 실적 관리 <span class="ym-pill" id="monthLabel"></span></h2>
     <div class="grid" id="spendInputs"></div>
-    <div style="margin-top:10px;font-size:13px">
-      <b>신한 올웨이즈온 이번 달 미션</b><br>
-      <label><input type="checkbox" id="m1"> 1만 원 이상 결제 1건 (2,000P)</label>
-      <label><input type="checkbox" id="m2"> SOL페이 결제 1건 (2,000P)</label>
+    <div class="mission-box">
+      <b>올웨이즈온 미션</b>
+      <label><input type="checkbox" id="m1"> 1만 원↑ 결제 (2,000P)</label>
+      <label><input type="checkbox" id="m2"> SOL페이 결제 (2,000P)</label>
     </div>
-    <h2 style="margin-top:20px">이번 달 실적 목표 달성 현황</h2>
+    <h2 style="margin-top:16px">이번 달 실적 목표 달성 현황</h2>
     <div id="progressChart"></div>
   </section>
   <section id="benefitsTab" class="tab-panel">
@@ -271,10 +316,15 @@ function monthKey(d=new Date()){ return d.getFullYear()+"-"+String(d.getMonth()+
 const BLANK = {month:monthKey(), prev:{}, cur:{}, used:{}, targets:{}, missions:{m1:false,m2:false}, caps:{}, count:{}, year:{}, oil:"GS칼텍스"};
 let S = {...BLANK};
 try{ S = {...BLANK, ...JSON.parse(localStorage.getItem("cardStateV2")||"{}")}; }catch(e){}
+let ROLLED_MSG = "";
+function fmtYM(mk){ const [y,m] = mk.split("-"); return `${y}년 ${Number(m)}월`; }
 if(S.month !== monthKey()){
+  const oldM = S.month;
   const last = new Date(); last.setDate(0);   // 지난달 말일
-  S.prev = S.month===monthKey(last) ? {...S.cur} : {};  // 바로 지난달 기록만 전월 실적으로
-  S.cur = {}; S.used = {}; S.count = {}; S.daily = {}; S.missions = {m1:false, m2:false}; S.month = monthKey();
+  S.prev = oldM===monthKey(last) ? {...S.cur} : {};  // 바로 지난달 기록만 전월 실적으로
+  S.cur = {}; S.used = {}; S.count = {}; S.daily = {}; S.tx = []; S.log = {}; S.backup = undefined;
+  S.missions = {m1:false, m2:false}; S.month = monthKey();
+  ROLLED_MSG = `📅 ${fmtYM(oldM)} → ${fmtYM(S.month)}으로 바뀌어 지난달 사용액을 전월 실적으로 옮기고, 이번 달 데이터(결제 내역·한도·미션)를 새로 초기화했어요.`;
 }
 const save = () => { try{ localStorage.setItem("cardStateV2", JSON.stringify(S)); }catch(e){} };
 
@@ -369,30 +419,48 @@ function record(c, r, cat, amount, date, store, src){
 }
 const ctxFor = (amount,date) => {
   const d = new Date(date+"T12:00").getDay();
-  return {amount, date, weekend: d===0||d===6, pay: document.getElementById("payInput").checked};
+  return {amount, date, weekend: d===0||d===6, pay: false};
 };
 
 /* ---------- 실적 입력 UI ---------- */
 function renderInputs(){
-  document.getElementById("monthLabel").textContent = `(${S.month})`;
-  document.getElementById("spendInputs").innerHTML = CARDS.map(c=>`
-    <div class="card"><b>${c.priority}. ${c.name}</b> <small>${c.type}</small><br>
-      전월 실적 <input type="number" step="10000" data-k="prev" data-id="${c.id}" value="${S.prev[c.id]||0}"><br>
-      ${hasSpend(c) ? `이번 달 <input type="number" step="10000" data-k="cur" data-id="${c.id}" value="${S.cur[c.id]||0}"><br>
-      목표 <select data-k="targets" data-id="${c.id}">
-        ${c.tiers.map(t=>`<option value="${t.min}" ${target(c)==t.min?"selected":""}>${t.label}${t.perk?" ("+t.perk+")":""}</option>`).join("")}
-      </select>` : `<br><span class="warn">실적 목표 없음</span>`}
+  document.getElementById("heroMonth").textContent = fmtYM(S.month);
+  document.getElementById("monthLabel").textContent = fmtYM(S.month) + " 기준";
+  const rb = document.getElementById("rollBanner");
+  if(ROLLED_MSG){ rb.textContent = ROLLED_MSG; rb.style.display = "block"; }
+  document.getElementById("spendInputs").innerHTML = CARDS.map((c,idx)=>{
+    const curVal = S.cur[c.id]||0, tgt = target(c), pct = tgt>0 ? Math.min(100, Math.round(curVal/tgt*100)) : 0;
+    const done = tgt>0 && curVal>=tgt;
+    const accent = COLORS[idx%COLORS.length];
+    return `<div class="card" style="--c-accent:${accent}">
+      <div class="card-head">
+        <span class="card-title">${c.priority}. ${c.name}</span>
+        <span class="card-type ${c.type==='신용'?'credit':'check'}">${c.type}</span>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>전월 실적 (원)</span>
+          <input type="number" step="10000" data-k="prev" data-id="${c.id}" value="${S.prev[c.id]||0}"></label>
+        ${hasSpend(c)
+          ? `<label class="field"><span>이번 달 사용 (원)</span><input type="number" step="10000" data-k="cur" data-id="${c.id}" value="${curVal}"></label>`
+          : `<div class="field"><span>실적 조건</span><div style="font-size:12px;color:#6b7280;padding:7px 2px">목표 없음</div></div>`}
+      </div>
+      ${hasSpend(c) ? `
+        <div class="field-full">
+          <span>목표</span>
+          <select data-k="targets" data-id="${c.id}">
+            ${c.tiers.map(t=>`<option value="${t.min}" ${tgt==t.min?"selected":""}>${t.label}${t.perk?" ("+t.perk+")":""}</option>`).join("")}
+          </select>
+        </div>
+        <div class="card-mini-bar"><i style="width:${pct}%;background:${done?'#16a34a':accent}"></i></div>` : ""}
       <div class="tier" id="tier_${c.id}"></div>
-      ${c.tiers.length>1 ? `
-        <div class="milestones"><b>이번 달 구간별 목표</b>
-          ${c.tiers.map(t=>`<div class="milestone">
-            <span>${t.label} 목표</span>
-            <span class="${(S.cur[c.id]||0)>=t.min?'done':'pending'}">
-              ${(S.cur[c.id]||0)>=t.min?'달성':'남은 금액 '+won(Math.max(0,t.min-(S.cur[c.id]||0)))}
-            </span>
-          </div>`).join("")}
-        </div>` : ""}
-    </div>`).join("");
+      ${c.tiers.length>1 ? `<div class="ms-chips">
+        ${c.tiers.map(t=>{
+          const ok = curVal>=t.min;
+          return `<span class="ms-chip ${ok?'done':''}">${t.label} ${ok?'달성':'-'+won(t.min-curVal)}</span>`;
+        }).join("")}
+      </div>` : ""}
+    </div>`;
+  }).join("");
   document.querySelectorAll("#spendInputs input, #spendInputs select").forEach(el=>{
     el.onchange = () => { S[el.dataset.k][el.dataset.id] = Number(el.value); save(); refresh(); };
   });
@@ -428,13 +496,17 @@ function renderBenefitSummary(){
 }
 function updateTierLabels(){
   CARDS.forEach(c=>{
-    const t = tierOf(c);
-    let txt = t ? `적용: ${t.label}${t.perk?" · "+t.perk:""}` : "⚠️ 전월 실적 미달";
+    const t = tierOf(c), el = document.getElementById("tier_"+c.id);
+    if(!el) return;
+    let left = t ? `적용 ${t.label}` : "⚠️ 전월 미달";
+    let right = "";
+    el.className = "tier" + (t ? "" : " bad");
     if(hasSpend(c)){
       const need = target(c) - (S.cur[c.id]||0);
-      txt += need > 0 ? ` | 목표까지 ${won(need)}` : " | ✅ 목표 달성";
+      if(need > 0){ right = `남음 ${won(need)}`; }
+      else { right = "✅ 목표 달성"; el.className = "tier ok"; }
     }
-    document.getElementById("tier_"+c.id).textContent = txt;
+    el.innerHTML = `<span>${left}</span><span>${right}</span>`;
   });
 }
 
@@ -460,7 +532,7 @@ function recommend(){
   if(!q.trim()) return;
   const [store, cat] = findCategory(q);
   const day = new Date().getDay();
-  const ctx = {amount, date: today(), weekend: day===0||day===6, pay: document.getElementById("payInput").checked};
+  const ctx = {amount, date: today(), weekend: day===0||day===6, pay: false};
 
   const rows = CARDS.map(c => ({c, ...calc(c,store,cat,ctx),
     need: hasSpend(c) ? Math.max(0, target(c)-(S.cur[c.id]||0)) : 0}));
@@ -484,7 +556,7 @@ function recommend(){
   if(best.c.sample) hints.push("⚠️ 예시 값으로 계산한 카드입니다.");
   if(specials.length && unmet.length && unmet[0].c.id!==best.c.id)
     hints.push(`📌 실적이 급하면 <b>${unmet[0].c.name}</b> (목표까지 ${won(unmet[0].need)})도 고려하세요.`);
-  if(!ctx.pay && ["온라인","네이버"].includes(cat)) hints.push("💡 간편결제를 쓰면 우리카드 온라인 할인이 15%가 됩니다. 위 체크박스로 비교해 보세요.");
+  if(["온라인","네이버"].includes(cat)) hints.push("💡 간편결제(삼성·네이버·카카오페이·PAYCO)로 결제하면 우리카드 온라인 할인이 15%예요.");
   const ms = [];
   if(!S.missions.m1 && amount>=10000) ms.push("1만 원 이상 결제");
   if(!S.missions.m2) ms.push("SOL페이 결제");
@@ -710,9 +782,8 @@ document.getElementById("photoCard").innerHTML = CARDS.map(c=>`<option value="${
 document.getElementById("recordFilter").innerHTML = `<option value="">전체 카드</option>`+CARDS.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
 document.getElementById("tierCardSelect").innerHTML = CARDS.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
 document.getElementById("storeInput").addEventListener("keydown", e=>{ if(e.key==="Enter") recommend(); });
-if(S.hana===undefined) S.hana = true;
-document.getElementById("hanaInput").checked = S.hana;
-document.getElementById("graceInput").checked = !!S.grace;
+S.hana = true;
+S.grace = false;
 save(); renderInputs(); refresh();
 </script>
 </body>

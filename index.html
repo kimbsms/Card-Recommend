@@ -231,7 +231,7 @@ const OILS = ["SK주유소","GS칼텍스","S-OIL","현대오일뱅크"];
 const SAMSUNG_CAFE = ["스타벅스","투썸플레이스","카페베네","탐앤탐스","커피빈","엔제리너스","할리스","파스쿠찌","아티제","폴바셋"];
 const SAMSUNG_OPENMARKET = ["11번가","G마켓","옥션"];
 const SAMSUNG_SOCIAL = ["쿠팡","티몬","위메프"];
-const SAMSUNG_TRENDY = ["편의점","올리브영","유니클로","자라","H&M","8SECONDS"];
+const SAMSUNG_TRENDY = ["편의점","올리브영","패션","유니클로","자라","H&M","8SECONDS"];
 const B = (key,label,to,o) => ({key,label,to,cap:null,...o});
 const CARDS = [
   { id:"gallery", name:"경남 더 갤러리 BC", type:"신용", priority:1, defaultTarget:200000,
@@ -258,13 +258,16 @@ const CARDS = [
   { id:"taptap", name:"삼성 탭탭오", type:"신용", priority:3, defaultTarget:300000,
     tiers:[{min:300000,label:"30만↑"}],
     b:[
-      B("cafe","커피 전문점 10곳 30% (또는 스벅 50%)",SAMSUNG_CAFE,{rate:30,cap:[10000]}),
-      B("online","선택 쇼핑 7% (오픈마켓 기본)",SAMSUNG_OPENMARKET,{rate:7,cap:[5000]}),
-      B("trans","대중교통·택시 10%",["대중교통","택시"],{rate:10,cap:[5000]}),
-      B("tel","이동통신 자동납부 10%",["통신"],{rate:10,cap:[5000]}),
-      B("movie","영화 CGV·롯데시네마 (1만↑, 월 2회·연 12회)",["CGV","롯데시네마"],{flat:5000,min:10000,month:2,year:12,cap:[10000]})
+      B("online","11번가·G마켓·옥션 7% 결제일할인",SAMSUNG_OPENMARKET,{rate:7,cap:[5000]}),
+      B("cafe","커피 30% 결제일할인 (10개 브랜드)",SAMSUNG_CAFE,{rate:30,cap:[10000]}),
+      B("social","쿠팡·티몬·위메프 빅포인트 1% 특별적립",SAMSUNG_SOCIAL,{rate:1}),
+      B("trendy","편의점·올리브영·패션 빅포인트 1% 특별적립",SAMSUNG_TRENDY,{rate:1}),
+      B("trans","대중교통·택시 10% 결제일할인",["대중교통","택시"],{rate:10,cap:[5000]}),
+      B("tel","통신요금 10% 결제일할인",["통신"],{rate:10,cap:[5000]}),
+      B("movie","CGV·롯데시네마 5,000원 결제일할인 (월 2회·연 12회)",["CGV","롯데시네마"],{flat:5000,min:10000,month:2,year:12,cap:[10000]}),
+      B("overseas","해외 1.3% 빅포인트 적립",["해외"],{rate:1.3})
     ],
-    note:"전월 30만 원 이상 · 월 최대 35,000원(커피 1만 · 쇼핑 5천 · 교통 5천 · 통신 5천 · 영화 2회 1만) · 미선택 쇼핑 2영역 1% 적립(실적 무관) · 할인받은 매출 전체·교통·세금·공과금·상품권·등록금 실적 제외"},
+    note:"내 선택 혜택(패키지 4, 2027-01-01 앱 캡처 기준): 오픈마켓 7%(월 5천) · 커피 10곳 30%(월 1만: 스타벅스·투썸·카페베네·탐앤탐스·커피빈·엔제리너스·할리스·파스쿠찌·아티제·폴바셋) · 쿠팡/티몬/위메프·편의점/올리브영/패션 1% 적립 · 대중교통/택시 10%(월 5천) · 통신 10%(월 5천) · CGV/롯데시네마 5천(월 2회·연 12회) · 해외 1.3% 적립 · 할인 매출 전체 실적 제외"},
   { id:"woori", name:"우리 카드의정석2 SHOPPING+", type:"신용", priority:4, defaultTarget:300000,
     tiers:[{min:300000,label:"30만↑"},{min:700000,label:"70만↑"},{min:1200000,label:"120만↑"}],
     b:[
@@ -304,6 +307,8 @@ add("백화점","백화점,신세계백화점,롯데백화점,현대백화점,�
 add("아울렛","롯데아울렛,현대아울렛,신세계사이먼,신세계아울렛");
 add("편의점","CU,GS25,세븐일레븐,이마트24");
 add("올리브영","올리브영,롭스,시코르"); add("다이소","다이소,아성다이소");
+add("패션","유니클로,자라,H&M,8SECONDS,에잇세컨즈");
+add("해외","해외,해외결제");
 add("카페","컴포즈커피"); add("음식","맥도날드,버거킹,롯데리아,샐러디");
 add("슈퍼","GS더프레시,GS수퍼마켓,롯데슈퍼,이마트에브리데이,홈플러스익스프레스");
 add("서점","교보문고,영풍문고,알라딘"); add("사진","포토이즘,포토그레이,모노맨션,하루필름,포토시그니처,인생네컷,돈룩업");
@@ -348,25 +353,7 @@ const tierIndex = c => (c.id==="naver" && S.grace) ? 0 : c.tiers.filter(t => (S.
 const tierOf = c => c.tiers[tierIndex(c)] || null;
 const capOf = (c,b,i) => b.cap ? b.cap[i] : (S.caps[c.id+"."+b.key] ?? null);
 const monthLimitOf = (b,i) => b.monthByTier ? b.monthByTier[Math.max(i,0)] : (b.month ?? null);
-function taptapOverride(b){
-  if(b.key==="cafe"){
-    return (S.taptapCafe===50) ? {to:["스타벅스"], rate:50, label:"스타벅스 50%"} : {to:SAMSUNG_CAFE, rate:30, label:"커피 전문점 10곳 30%"};
-  }
-  if(b.key==="online"){
-    const m = S.taptapShop || "open";
-    if(m==="social") return {to:SAMSUNG_SOCIAL, rate:7, label:"소셜커머스 7% (쿠팡·티몬·위메프)"};
-    if(m==="trendy") return {to:SAMSUNG_TRENDY, rate:7, label:"트렌디숍 7% (편의점·올리브영·SPA)"};
-    return {to:SAMSUNG_OPENMARKET, rate:7, label:"오픈마켓 7% (11번가·G마켓·옥션)"};
-  }
-  return null;
-}
-function effectiveBenefit(c,b){
-  if(c.id==="taptap"){
-    const ov = taptapOverride(b);
-    if(ov) return {...b, ...ov};
-  }
-  return b;
-}
+function effectiveBenefit(c,b){ return b; }
 function matches(b, store, cat){
   return b.to.some(t => t==="*" || t===store || t===cat);
 }
@@ -418,7 +405,7 @@ function evalBenefit(c,b,i,ctx){
     else { v = base*rate/100; text = rate+"%"; }
   }
   v = Math.floor(Math.min(v, b.maxBen ?? Infinity, left ?? Infinity));
-  return {b, id, benefit:v, left, base, text:why||text, unsure: cap===null && !b.flat && !b.info && !b.monthAmt && !b.perL && !b.to.includes("*")};
+  return {b, id, benefit:v, left, base, text:why||text, unsure: cap===null && !b.flat && !b.info && !b.monthAmt && !b.perL && !b.to.includes("*") && !["social","trendy","overseas"].includes(b.key)};
 }
 function calc(c, store, cat, ctx){
   const i = tierIndex(c), t = c.tiers[i] || null;
@@ -548,18 +535,6 @@ function renderInputs(){
     const done = tgt>0 && curVal>=tgt;
     const accent = COLORS[idx%COLORS.length];
     const diff = sum.cnt>0 ? sum.amt - sum.rec : 0;
-    const taptapOpts = c.id==="taptap" ? `<div class="field-full">
-        <span>패키지</span>
-        <select id="taptapCafeSel" style="flex:1">
-          <option value="30" ${(S.taptapCafe||30)==30?"selected":""}>커피 10곳 30%</option>
-          <option value="50" ${S.taptapCafe==50?"selected":""}>스타벅스 50%</option>
-        </select>
-        <select id="taptapShopSel" style="flex:1">
-          <option value="open" ${(S.taptapShop||"open")==="open"?"selected":""}>오픈마켓 7%</option>
-          <option value="social" ${S.taptapShop==="social"?"selected":""}>소셜커머스 7%</option>
-          <option value="trendy" ${S.taptapShop==="trendy"?"selected":""}>트렌디숍 7%</option>
-        </select>
-      </div>` : "";
     const benLine = bt.active && bt.total>0
       ? `<div style="font-size:11.5px;color:#1e40af;background:#eff6ff;border-radius:7px;padding:4px 7px;display:flex;justify-content:space-between;gap:6px"><span>이번 달 남은 혜택</span><b>${won(bt.left)} / ${won(bt.total)}</b></div>`
       : `<div style="font-size:11.5px;color:#9a3412;background:#fff7ed;border-radius:7px;padding:4px 7px">전월 실적 미달 · 이번 달 혜택 0원</div>`;
@@ -576,7 +551,6 @@ function renderInputs(){
           : `<div class="field"><span>실적 조건</span><div style="font-size:12px;color:#6b7280;padding:7px 2px">목표 없음</div></div>`}
       </div>
       ${benLine}
-      ${taptapOpts}
       ${sum.cnt>0 ? `<div style="font-size:11.5px;color:#475569;background:#f8fafc;border-radius:7px;padding:4px 7px">기록 ${sum.cnt}건 · 실제 결제 <b>${won(sum.amt)}</b>${diff>0?` (실적 제외 ${won(diff)})`:""}</div>` : ""}
       ${hasSpend(c) ? `
         <div class="field-full">
@@ -598,10 +572,6 @@ function renderInputs(){
   document.querySelectorAll("#spendInputs input, #spendInputs select[data-k]").forEach(el=>{
     el.onchange = () => { S[el.dataset.k][el.dataset.id] = Number(el.value); save(); refresh(); };
   });
-  const tc = document.getElementById("taptapCafeSel");
-  if(tc) tc.onchange = () => { S.taptapCafe = Number(tc.value); save(); refresh(); };
-  const ts = document.getElementById("taptapShopSel");
-  if(ts) ts.onchange = () => { S.taptapShop = ts.value; save(); refresh(); };
   ["m1","m2"].forEach(m=>{
     const el = document.getElementById(m);
     el.checked = S.missions[m];
@@ -623,7 +593,7 @@ function renderBenefitSummary(){
       ${c.b.map(raw=>{
         const b = effectiveBenefit(c,raw);
         const capTxt = b.cap ? ` · 월 한도 ${b.cap.map((v,i)=>(c.tiers.length>1?c.tiers[i].label+" ":"")+won(v)+(b.monthByTier?` (${b.monthByTier[i]}회)`:"")).join(" / ")}`
-          : (b.info||b.flat||b.monthAmt||b.perL||b.to.includes("*")) ? ""
+          : (b.info||b.flat||b.monthAmt||b.perL||b.to.includes("*")||["social","trendy","overseas"].includes(b.key)) ? (["social","trendy","overseas"].includes(b.key)?" · 적립 한도 없음":"")
           : ` · <input type="number" step="1000" style="width:110px" placeholder="한도 미입력" data-cap="${c.id}.${b.key}" value="${S.caps[c.id+"."+b.key]??""}">`;
         return `<p><b>${b.label}</b> ${describe(b)}${capTxt}</p>`;
       }).join("")}
@@ -704,7 +674,7 @@ function recommend(){
   }).filter(Boolean).sort((a,b)=>b.hit.benefit-a.hit.benefit);
   if(missedHigh.length){
     const m = missedHigh[0];
-    hints.push(`⚠️ <b>${m.c.name}</b>은(는) <b>전월 실적(${won(m.c.tiers[0].min)}) 미달</b>이라 이번 달 ${m.hit.b.label} (${m.hit.text}, 예상 ${won(m.hit.benefit)}) 혜택이 꺼져 있어요. 지난달 실제 실적을 '전월 실적'에 입력해 주세요.`);
+    hints.push(`⚠️ <b>${m.c.name}</b>: <b>전월 실적(${won(m.c.tiers[0].min)}) 미달</b>이라 이번 달 ${m.hit.b.label} (${m.hit.text}, 예상 ${won(m.hit.benefit)}) 혜택이 꺼져 있어요. 지난달 실제 실적을 '전월 실적'에 입력해 주세요.`);
   }
   if(best.hit?.unsure) hints.push("⚠️ 이 혜택은 월 한도를 확인하지 못했습니다. 혜택 요약 탭에 한도를 입력하면 정확해집니다.");
   if(best.c.sample) hints.push("⚠️ 예시 값으로 계산한 카드입니다.");
@@ -947,7 +917,7 @@ function renderOneCardTier(c){
       inner = i<0 ? `<small>월 ${mLim}회${b.year?` · 연 ${b.year}회`:""}</small>`
         : `${bar(m,mLim,color)}<small>이번 달 ${m}/${mLim}회 · <b>남은 ${Math.max(0,b.year?Math.min(mLim-m,b.year-y):mLim-m)}회</b>${b.year?` (연 ${y}/${b.year}회)`:""}</small>`;
     } else if(cap===null){
-      inner = `<small>${b.perL?"리터당 할인 (금액 계산 안 함)":"월 한도 없음 또는 미입력"}</small>`;
+      inner = `<small>${b.perL?"리터당 할인 (금액 계산 안 함)":(["social","trendy","overseas"].includes(b.key)?"적립 한도 없음 (빅포인트)":"월 한도 없음 또는 미입력")}</small>`;
     } else {
       const mUsed = S.count[id]||0;
       const cntTxt = mLim ? ` · ${mUsed}/${mLim}회` : (b.cash ? ` · ${mUsed}/10회` : "");
